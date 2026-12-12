@@ -1,5 +1,6 @@
 'use client'
 
+import type { Destination } from '@/types/destination'
 import { useState, useTransition, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -37,7 +38,7 @@ interface DestImage { id?: string; image_url: string; caption: string; sort_orde
 interface Tag { id: string; name: string; slug: string }
 
 interface DestinationEditClientProps {
-  destination: any
+  destination: Destination
   attractions: Attraction[]
   allAttractions: ExistingAttraction[]
   destImages: DestImage[]
@@ -76,7 +77,7 @@ export default function DestinationEditClient({
   const [attractions, setAttractions] = useState<Attraction[]>(initAttr.length > 0 ? initAttr : [])
   const addAttraction = () => setAttractions(p => [...p, { name: '', description: '', image_url: '', entry_fee: 0 }])
   const removeAttraction = (idx: number) => setAttractions(p => p.filter((_, i) => i !== idx))
-  const updateAttraction = useCallback((idx: number, field: keyof Attraction, value: any) =>
+  const updateAttraction = useCallback((idx: number, field: keyof Attraction, value: Attraction[keyof Attraction]) =>
     setAttractions(p => { const a = [...p]; a[idx] = { ...a[idx], [field]: value }; return a }), [])
 
   // Link mode state

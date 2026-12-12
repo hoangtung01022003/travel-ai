@@ -103,8 +103,17 @@ export const getDestinationBySlug = createServerAction(
 
     if (reviewError) throw new Error(reviewError.message)
 
+    const { data: hotels, error: hotelError } = await supabase
+      .from('hotels')
+      .select('id, name, slug, address, cover_image, star_rating, avg_rating, min_price')
+      .eq('destination_id', destination.id)
+      .order('avg_rating', { ascending: false })
+
+    if (hotelError) throw new Error(hotelError.message)
+
     return {
       ...destination,
+      hotels: hotels || [],
       tags: (destination.destination_tags || [])
         .map((item: DestinationTagCustom) => item.tags)
         .flat(),

@@ -21,7 +21,8 @@ export const ProfilePageClient = ({ profile }: ProfilePageClientProps) => {
 
   const { form, handleSubmit, isPending, canSubmit } = useFormWithServerAction({
     schema: profileSchema,
-    action: updateProfile as any,
+    // thành phần này hiện không được dùng; chữ ký của updateProfile không khớp hook
+    action: updateProfile as never,
     defaultValues: {
       full_name: '',
       email: '',

@@ -26,7 +26,7 @@ export const getMyProfile = createServerAction(async () => {
   return data
 })
 
-export async function updateProfile(validatedData: z.infer<typeof profileSchema>): Promise<{ success: boolean; data?: any; error?: string }> {
+export async function updateProfile(validatedData: z.infer<typeof profileSchema>): Promise<{ success: boolean; data?: unknown; error?: string }> {
   try {
     const supabase = await createClient()
 
@@ -54,9 +54,9 @@ export async function updateProfile(validatedData: z.infer<typeof profileSchema>
     revalidatePath('/', 'layout') 
     
     return { success: true, data }
-  } catch (err: any) {
+  } catch (err) {
     console.error('[updateProfile Action Error]:', err)
-    return { success: false, error: err.message || 'Lỗi hệ thống' }
+    return { success: false, error: (err as Error).message || 'Lỗi hệ thống' }
   }
 }
 

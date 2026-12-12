@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireAdmin } from '@/lib/auth/require-admin'
 
 type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'refunded' | 'completed'
 type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
@@ -13,6 +14,7 @@ export async function updateBookingStatus(
   newStatus: BookingStatus
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = createAdminClient() as any
 

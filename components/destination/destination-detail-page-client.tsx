@@ -63,6 +63,7 @@ export const DestinationDetailPageClient = ({
     (destination.attractions as Array<Record<string, unknown>>) || []
   const reviews = destination.reviews || []
   const tags = destination.tags || []
+  const hotels = destination.hotels || []
   const typeLabel =
     DESTINATION_TYPES.find((t) => t.value === destination.destination_type)
       ?.label || (destination.destination_type as string)
@@ -256,6 +257,46 @@ export const DestinationDetailPageClient = ({
             destinationName={destination.name as string}
             onOpenChange={(open) => !open && setQuickView(null)}
           />
+
+          {/* Hotels */}
+          {hotels.length > 0 && (
+            <div>
+              <h2 className="mb-4 flex items-center gap-3 text-2xl font-semibold before:h-7 before:w-1.5 before:rounded-full before:bg-[#b5432a] before:content-['']">
+                Khách sạn tại {destination.name as string}
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {hotels.map((hotel) => (
+                  <Link key={hotel.id} href={`/hotels/${hotel.slug}`} className="block">
+                    <Card className="card-hover h-full overflow-hidden">
+                      {!!hotel.cover_image && (
+                        <div className="relative h-40">
+                          <Image
+                            src={hotel.cover_image}
+                            alt={hotel.name}
+                            fill sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw" quality={85}
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+                      <CardContent className="p-4">
+                        <h3 className="mb-1 font-semibold">{hotel.name}</h3>
+                        <p className="text-muted-foreground mb-2 text-sm">{hotel.address}</p>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="flex items-center gap-1">
+                            <Star className="fill-warning text-warning h-3.5 w-3.5" />
+                            {hotel.star_rating} sao
+                          </span>
+                          <span className="text-primary font-semibold">
+                            {formatPrice(Number(hotel.min_price))}/đêm
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Reviews */}
           <div>

@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 export async function POST(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     // Auth check
     const supabaseUser = await createClient()
@@ -31,7 +34,7 @@ export async function POST(req: Request) {
     }
 
     // Insert new attractions
-    const inserts = attractions.map((attr: any, index: number) => ({
+    const inserts = attractions.map((attr: { name: string; description?: string; image_url?: string; entry_fee?: number }, index: number) => ({
       destination_id: destinationId,
       name: attr.name,
       description: attr.description,
@@ -53,7 +56,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true }, { status: 200 })
 
-  } catch (err: any) {
+  } catch (err) {
     console.error('[attractions] error:', err)
     return NextResponse.json({ error: 'Lỗi server' }, { status: 500 })
   }

@@ -30,6 +30,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getInitials } from '@/lib/utils/common'
 import type { Profile } from '@/types/user'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
+import { roleOf } from '@/lib/auth/role'
 
 export default function Header({ serverProfile = null }: { serverProfile?: Profile | null }) {
   const pathname = usePathname()
@@ -70,7 +71,7 @@ export default function Header({ serverProfile = null }: { serverProfile?: Profi
         id: u.id,
         email: u.email ?? '',
         full_name: (u.user_metadata?.full_name as string) || u.email?.split('@')[0] || '',
-        role: (u.user_metadata?.role as Profile['role']) || 'user',
+        role: roleOf(u),
         phone: null,
         avatar_url: null,
         status: 'active',

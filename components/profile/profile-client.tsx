@@ -68,9 +68,9 @@ export default function ProfileClient({ profile, userEmail }: ProfileClientProps
       
       setEditing(false)
       toast.success('Cập nhật thông tin thành công!')
-    } catch (err: any) {
+    } catch (err) {
       console.error('Update profile error:', err)
-      setError(err.message || 'Lỗi kết nối. Vui lòng thử lại.')
+      setError((err as Error).message || 'Lỗi kết nối. Vui lòng thử lại.')
     } finally {
       setSaving(false)
     }

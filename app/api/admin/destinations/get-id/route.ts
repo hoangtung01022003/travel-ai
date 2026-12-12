@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 export async function GET(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   const { searchParams } = new URL(req.url)
   const slug = searchParams.get('slug')
   if (!slug) return NextResponse.json({ error: 'Missing slug' }, { status: 400 })

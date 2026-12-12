@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 /**
  * POST /api/upload
@@ -10,6 +11,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
  * Returns: { url: string }
  */
 export async function POST(request: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     // 1. Auth check — chỉ admin mới được upload
     const supabaseUser = await createClient()

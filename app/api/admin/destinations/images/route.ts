@@ -1,8 +1,12 @@
+type ImageInput = { image_url: string; caption?: string | null }
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 export async function POST(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     const supabaseUser = await createClient()
     const { data: { user } } = await supabaseUser.auth.getUser()
@@ -14,10 +18,10 @@ export async function POST(req: Request) {
     const supabase = createAdminClient()
     await supabase.from('destination_images').delete().eq('destination_id', destinationId)
 
-    const validImages = images.filter((img: any) => img.image_url?.trim())
+    const validImages = images.filter((img: ImageInput) => img.image_url?.trim())
     if (validImages.length > 0) {
       const { error } = await supabase.from('destination_images').insert(
-        validImages.map((img: any, i: number) => ({
+        validImages.map((img: ImageInput, i: number) => ({
           destination_id: destinationId,
           image_url: img.image_url,
           caption: img.caption ?? '',
@@ -28,7 +32,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 })
   }
 }

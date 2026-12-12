@@ -32,6 +32,7 @@ export const HotelDetailPageClient = ({
   const [imgIndex, setImgIndex] = useState(0)
   const [bookingOpen, setBookingOpen] = useState(false)
   const [selectedPrice, setSelectedPrice] = useState(0)
+  const [selectedRoomId, setSelectedRoomId] = useState<string | undefined>()
   const wishlist = useWishlist('hotel', hotel.id as string)
 
   // Ưu tiên toạ độ; nếu chưa có thì tìm theo tên + địa chỉ + tỉnh
@@ -253,7 +254,7 @@ export const HotelDetailPageClient = ({
                             /đêm
                           </span>
                         </div>
-                        <Button onClick={() => { setSelectedPrice(Number(room.price_per_night)); setBookingOpen(true) }}>Đặt phòng</Button>
+                        <Button onClick={() => { setSelectedPrice(Number(room.price_per_night)); setSelectedRoomId(room.id as string); setBookingOpen(true) }}>Đặt phòng</Button>
                       </div>
                     </div>
                   </motion.div>
@@ -330,6 +331,7 @@ export const HotelDetailPageClient = ({
                 size="lg"
                 onClick={() => {
                   setSelectedPrice(Number(hotel.min_price))
+                  setSelectedRoomId(undefined)
                   setBookingOpen(true)
                 }}
               >
@@ -373,6 +375,7 @@ export const HotelDetailPageClient = ({
         onClose={() => setBookingOpen(false)}
         type="hotel"
         itemId={hotel.id as string}
+        roomTypeId={selectedRoomId}
         itemName={hotel.name as string}
         pricePerUnit={selectedPrice || Number(hotel.min_price)}
         priceLabel="/đêm"

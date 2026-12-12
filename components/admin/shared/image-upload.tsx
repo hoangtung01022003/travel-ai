@@ -42,8 +42,8 @@ export function ImageUpload({ value, onChange, bucket = 'travel-media', folder =
       }
 
       onChange(data.url)
-    } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi upload')
+    } catch (err) {
+      setError((err as Error).message || 'Có lỗi xảy ra khi upload')
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) {

@@ -1,5 +1,6 @@
 'use client'
 
+import type { Tour as TourRow } from '@/types/tour'
 import { useState, useMemo } from 'react'
 import {
   Route, Star, Search, SlidersHorizontal, ChevronLeft, ChevronRight,
@@ -12,11 +13,11 @@ import { formatPrice } from '@/lib/utils/common'
 import Link from 'next/link'
 import { Plus, Pencil } from 'lucide-react'
 
-type Tour = any // Replace with proper type later if needed
+
 type Destination = { id: string; name: string }
 
 interface ToursClientProps {
-  tours: Tour[]
+  tours: Omit<TourRow, 'created_at'>[]
   destinations: Destination[]
 }
 

@@ -3,6 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createServerAction } from '@/lib/utils/server-actions'
+import { requireAdmin, syncRoleToAppMetadata } from '@/lib/auth/require-admin'
+
+// Mọi action trong tệp này dùng service role nên phải kiểm tra quyền admin trước
+const adminAction = <T extends unknown[], R>(fn: (...args: T) => Promise<R>) =>
+  createServerAction(async (...args: T) => {
+    await requireAdmin()
+    return fn(...args)
+  })
 
 // ── Map DB errors → user-friendly Vietnamese messages ───────────────────────────
 function mapDeleteError(msg: string, entity: string): string {
@@ -22,7 +30,7 @@ function mapDeleteError(msg: string, entity: string): string {
 
 // ── Destinations ──────────────────────────────────────────────────────────────
 
-export const adminCreateDestination = createServerAction(
+export const adminCreateDestination = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const name = formData.get('name') as string
@@ -59,7 +67,7 @@ export const adminCreateDestination = createServerAction(
   }
 )
 
-export const adminUpdateDestination = createServerAction(
+export const adminUpdateDestination = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const id = formData.get('id') as string
@@ -101,7 +109,7 @@ export const adminUpdateDestination = createServerAction(
   }
 )
 
-export const adminDeleteDestination = createServerAction(async (id: string) => {
+export const adminDeleteDestination = adminAction(async (id: string) => {
   const supabase = createAdminClient()
   const { error } = await supabase.from('destinations').delete().eq('id', id)
   if (error) throw new Error(mapDeleteError(error.message, 'destination'))
@@ -111,7 +119,7 @@ export const adminDeleteDestination = createServerAction(async (id: string) => {
 
 // ── Tours ─────────────────────────────────────────────────────────────────────
 
-export const adminCreateTour = createServerAction(async (formData: FormData) => {
+export const adminCreateTour = adminAction(async (formData: FormData) => {
   const supabase = createAdminClient()
   const name = formData.get('name') as string
   const slug =
@@ -143,7 +151,7 @@ export const adminCreateTour = createServerAction(async (formData: FormData) => 
   return { success: true }
 })
 
-export const adminUpdateTour = createServerAction(async (formData: FormData) => {
+export const adminUpdateTour = adminAction(async (formData: FormData) => {
   const supabase = createAdminClient()
   const id = formData.get('id') as string
   const name = formData.get('name') as string
@@ -180,7 +188,7 @@ export const adminUpdateTour = createServerAction(async (formData: FormData) => 
   return { success: true }
 })
 
-export const adminDeleteTour = createServerAction(async (id: string) => {
+export const adminDeleteTour = adminAction(async (id: string) => {
   const supabase = createAdminClient()
   const { error } = await supabase.from('tours').delete().eq('id', id)
   if (error) throw new Error(mapDeleteError(error.message, 'tour'))
@@ -190,7 +198,7 @@ export const adminDeleteTour = createServerAction(async (id: string) => {
 
 // ── Hotels ────────────────────────────────────────────────────────────────────
 
-export const adminCreateHotel = createServerAction(
+export const adminCreateHotel = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const name = formData.get('name') as string
@@ -233,7 +241,7 @@ export const adminCreateHotel = createServerAction(
   }
 )
 
-export const adminUpdateHotel = createServerAction(
+export const adminUpdateHotel = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const id = formData.get('id') as string
@@ -275,7 +283,7 @@ export const adminUpdateHotel = createServerAction(
   }
 )
 
-export const adminDeleteHotel = createServerAction(async (id: string) => {
+export const adminDeleteHotel = adminAction(async (id: string) => {
   const supabase = createAdminClient()
   const { error } = await supabase.from('hotels').delete().eq('id', id)
   if (error) throw new Error(mapDeleteError(error.message, 'hotel'))
@@ -285,7 +293,7 @@ export const adminDeleteHotel = createServerAction(async (id: string) => {
 
 // ── Attractions ───────────────────────────────────────────────────────────────
 
-export const adminCreateAttraction = createServerAction(
+export const adminCreateAttraction = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const { error } = await supabase.from('attractions').insert({
@@ -306,7 +314,7 @@ export const adminCreateAttraction = createServerAction(
   }
 )
 
-export const adminUpdateAttraction = createServerAction(
+export const adminUpdateAttraction = adminAction(
   async (formData: FormData) => {
     const supabase = createAdminClient()
     const id = formData.get('id') as string
@@ -332,7 +340,7 @@ export const adminUpdateAttraction = createServerAction(
   }
 )
 
-export const adminDeleteAttraction = createServerAction(async (id: string) => {
+export const adminDeleteAttraction = adminAction(async (id: string) => {
   const supabase = createAdminClient()
   const { error } = await supabase.from('attractions').delete().eq('id', id)
   if (error) throw new Error(mapDeleteError(error.message, 'attraction'))
@@ -342,7 +350,7 @@ export const adminDeleteAttraction = createServerAction(async (id: string) => {
 
 // ── Tags ──────────────────────────────────────────────────────────────────────
 
-export const adminCreateTag = createServerAction(async (formData: FormData) => {
+export const adminCreateTag = adminAction(async (formData: FormData) => {
   const supabase = createAdminClient()
   const name = formData.get('name') as string
   const slug =
@@ -362,7 +370,7 @@ export const adminCreateTag = createServerAction(async (formData: FormData) => {
   return { success: true }
 })
 
-export const adminUpdateTag = createServerAction(async (formData: FormData) => {
+export const adminUpdateTag = adminAction(async (formData: FormData) => {
   const supabase = createAdminClient()
   const id = formData.get('id') as string
   const name = formData.get('name') as string
@@ -386,7 +394,7 @@ export const adminUpdateTag = createServerAction(async (formData: FormData) => {
   return { success: true }
 })
 
-export const adminDeleteTag = createServerAction(async (id: string) => {
+export const adminDeleteTag = adminAction(async (id: string) => {
   const supabase = createAdminClient()
   const { error } = await supabase.from('tags').delete().eq('id', id)
   if (error) throw new Error(mapDeleteError(error.message, 'tag'))
@@ -396,7 +404,7 @@ export const adminDeleteTag = createServerAction(async (id: string) => {
 
 // ── Users ─────────────────────────────────────────────────────────────────────
 
-export const adminUpdateUserRole = createServerAction(
+export const adminUpdateUserRole = adminAction(
   async (params: {
     targetUserId: string
     currentUserId: string
@@ -411,12 +419,13 @@ export const adminUpdateUserRole = createServerAction(
       .update({ role: params.newRole })
       .eq('id', params.targetUserId)
     if (error) throw new Error(error.message)
+    await syncRoleToAppMetadata(params.targetUserId, params.newRole)
     revalidatePath('/admin/users')
     return { success: true }
   }
 )
 
-export const adminUpdateUserStatus = createServerAction(
+export const adminUpdateUserStatus = adminAction(
   async (params: {
     targetUserId: string
     currentUserId: string

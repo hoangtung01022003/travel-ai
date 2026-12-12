@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 /**
  * Link existing attractions to a destination (update their destination_id)
  * POST /api/admin/destinations/link-attractions
  */
 export async function POST(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     const supabaseUser = await createClient()
     const { data: { user } } = await supabaseUser.auth.getUser()
@@ -28,7 +31,7 @@ export async function POST(req: Request) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 })
   }
 }

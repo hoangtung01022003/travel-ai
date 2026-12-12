@@ -47,9 +47,9 @@ export default async function AdminHotelEditPage({ params }: Props) {
         roomTypes={roomTypes ?? []}
         hotelImages={hotelImages ?? []}
         allAmenities={amenities ?? []}
-        selectedAmenityIds={(hotelAmenities ?? []).map((a: any) => a.amenity_id)}
+        selectedAmenityIds={(hotelAmenities ?? []).map((a: { amenity_id: string }) => a.amenity_id)}
         allTags={tags ?? []}
-        selectedTagIds={(hotelTags ?? []).map((t: any) => t.tag_id)}
+        selectedTagIds={(hotelTags ?? []).map((t: { tag_id: string }) => t.tag_id)}
       />
     </div>
   )

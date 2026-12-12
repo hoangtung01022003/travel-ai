@@ -1,5 +1,6 @@
 'use client'
 
+import type { Destination as DestinationRow } from '@/types/destination'
 import { useState, useMemo } from 'react'
 import {
   MapPin, Star, Search, SlidersHorizontal, ChevronLeft, ChevronRight, Plus, Pencil
@@ -12,10 +13,10 @@ import { AdminDeleteButton } from '@/components/admin/shared/admin-delete-button
 import { adminDeleteDestination } from '@/components/admin/actions/admin-crud-actions'
 import Link from 'next/link'
 
-type Destination = any
+
 
 interface DestinationsClientProps {
-  destinations: Destination[]
+  destinations: Omit<DestinationRow, 'created_at' | 'view_count'>[]
 }
 
 const PAGE_SIZE = 20

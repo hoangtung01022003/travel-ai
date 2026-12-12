@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 export async function POST(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     // Auth check
     const supabaseUser = await createClient()
@@ -31,7 +34,7 @@ export async function POST(req: Request) {
     }
 
     // Insert new itineraries
-    const inserts = itineraries.map((itin: any) => ({
+    const inserts = itineraries.map((itin: { day_number: number; title: string; description?: string }) => ({
       tour_id: tourId,
       day_number: itin.day_number,
       title: itin.title,
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true }, { status: 200 })
 
-  } catch (err: any) {
+  } catch (err) {
     console.error('[itineraries] error:', err)
     return NextResponse.json({ error: 'Lỗi server' }, { status: 500 })
   }

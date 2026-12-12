@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireAdmin } from '@/lib/auth/require-admin'
 
 // ── Toggle review visibility (hiện / ẩn) ──────────────────────────────────────
 
@@ -10,6 +11,7 @@ export async function toggleReviewVisibility(
   currentVisible: boolean
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = createAdminClient() as any
 
@@ -35,6 +37,7 @@ export async function deleteReview(
   reviewId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = createAdminClient() as any
 
@@ -62,6 +65,7 @@ export async function resolveReport(
   reviewId?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = createAdminClient() as any
 

@@ -52,7 +52,7 @@ export default function HotelCreateClient({ destinations, allAmenities, allTags 
   const [rooms, setRooms] = useState<RoomType[]>([])
   const addRoom = () => setRooms(p => [...p, { name: '', description: '', price_per_night: 0, max_guests: 2, bed_type: 'Double', room_size: 0, image_url: '', is_available: true }])
   const removeRoom = (idx: number) => setRooms(p => p.filter((_, i) => i !== idx))
-  const updateRoom = useCallback((idx: number, field: keyof RoomType, value: any) =>
+  const updateRoom = useCallback((idx: number, field: keyof RoomType, value: RoomType[keyof RoomType]) =>
     setRooms(p => { const a = [...p]; a[idx] = { ...a[idx], [field]: value }; return a }), [])
 
   const [images, setImages] = useState<HotelImage[]>([])

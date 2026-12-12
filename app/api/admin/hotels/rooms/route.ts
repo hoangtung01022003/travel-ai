@@ -1,14 +1,19 @@
+type RoomInput = {
+  name: string; description?: string; price_per_night: number; max_guests?: number
+  bed_type?: string; room_size?: number; image_url?: string; is_available?: boolean
+}
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { adminGuard } from '@/lib/auth/require-admin'
 
 export async function POST(req: Request) {
+  const denied = await adminGuard()
+  if (denied) return denied
   try {
     const supabaseUser = await createClient()
     const { data: { user } } = await supabaseUser.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    const { data: profile } = await supabaseUser.from('profiles').select('role').eq('id', user.id).maybeSingle()
-    if ((profile?.role ?? user.user_metadata?.role) !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
     const { hotelId, rooms } = await req.json()
     if (!hotelId || !Array.isArray(rooms)) return NextResponse.json({ error: 'Invalid data' }, { status: 400 })
@@ -18,10 +23,10 @@ export async function POST(req: Request) {
     const { error: delError } = await supabase.from('room_types').delete().eq('hotel_id', hotelId)
     if (delError) return NextResponse.json({ error: delError.message }, { status: 500 })
 
-    const validRooms = rooms.filter((r: any) => r.name?.trim() && r.price_per_night > 0)
+    const validRooms = rooms.filter((r: RoomInput) => r.name?.trim() && r.price_per_night > 0)
     if (validRooms.length > 0) {
       const { error } = await supabase.from('room_types').insert(
-        validRooms.map((r: any) => ({
+        validRooms.map((r: RoomInput) => ({
           hotel_id: hotelId,
           name: r.name,
           description: r.description ?? null,
@@ -37,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 })
   }
 }

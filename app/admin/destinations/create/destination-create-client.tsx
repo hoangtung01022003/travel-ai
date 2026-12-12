@@ -77,7 +77,7 @@ export default function DestinationCreateClient({ allTags, existingAttractions }
   const [newAttractions, setNewAttractions] = useState<NewAttraction[]>([])
   const addNewAttr = () => setNewAttractions(p => [...p, { name: '', description: '', image_url: '', entry_fee: 0 }])
   const removeNewAttr = (idx: number) => setNewAttractions(p => p.filter((_, i) => i !== idx))
-  const updateNewAttr = useCallback((idx: number, field: keyof NewAttraction, value: any) =>
+  const updateNewAttr = useCallback((idx: number, field: keyof NewAttraction, value: NewAttraction[keyof NewAttraction]) =>
     setNewAttractions(p => { const a = [...p]; a[idx] = { ...a[idx], [field]: value }; return a }), [])
 
   // ── Submit ──
@@ -101,7 +101,7 @@ export default function DestinationCreateClient({ allTags, existingAttractions }
         const { id: destId } = await res.json()
 
         if (destId) {
-          const tasks: Promise<any>[] = []
+          const tasks: Promise<unknown>[] = []
 
           // 3a. Re-link existing attractions (update their destination_id)
           if (attrMode === 'link' && linkedAttrIds.length > 0) {

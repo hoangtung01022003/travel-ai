@@ -4,15 +4,14 @@ import { createClient } from '@/lib/supabase/server'
 import { createPaymentUrl } from '@/lib/payment/vnpay'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { computeTotal, isValidQuantity } from '@/lib/booking/pricing'
 
 interface CreateBookingParams {
   itemId: string
-  itemName: string
+  roomTypeId?: string
   type: 'tour' | 'hotel'
   people: number
   date: string
-  pricePerUnit: number
-  totalPrice: number
   contactInfo: {
     name: string
     phone: string
@@ -36,15 +35,51 @@ export async function createBookingAction(params: CreateBookingParams) {
       return { success: false, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' }
     }
 
-    // 2. Chuẩn bị payload
-    const bookingPayload: any = {
+    if (!isValidQuantity(params.people)) {
+      return { success: false, error: 'Số người hoặc số đêm không hợp lệ' }
+    }
+
+    // 2. Lấy tên và đơn giá từ cơ sở dữ liệu, không tin giá gửi từ trình duyệt
+    let item: { name: string; price: number } | null = null
+    if (params.type === 'tour') {
+      const { data } = await supabase
+        .from('tours')
+        .select('name, price')
+        .eq('id', params.itemId)
+        .eq('is_active', true)
+        .maybeSingle()
+      if (data) item = { name: data.name, price: Number(data.price) }
+    } else {
+      const { data: hotel } = await supabase
+        .from('hotels')
+        .select('name, min_price')
+        .eq('id', params.itemId)
+        .maybeSingle()
+      if (hotel && params.roomTypeId) {
+        const { data: room } = await supabase
+          .from('room_types')
+          .select('price_per_night')
+          .eq('id', params.roomTypeId)
+          .eq('hotel_id', params.itemId)
+          .maybeSingle()
+        if (room) item = { name: hotel.name, price: Number(room.price_per_night) }
+      } else if (hotel) {
+        item = { name: hotel.name, price: Number(hotel.min_price) }
+      }
+    }
+    if (!item || item.price <= 0) {
+      return { success: false, error: 'Dịch vụ không còn khả dụng' }
+    }
+    const totalPrice = computeTotal(item.price, params.people)
+
+    const bookingPayload: Record<string, string | number | null> = {
       user_id: user.id,
       booking_type: params.type,
       num_people: params.people,
       travel_date: params.date,
-      total_price: params.totalPrice,
-      item_name: params.itemName,
-      item_price_snapshot: params.pricePerUnit,
+      total_price: totalPrice,
+      item_name: item.name,
+      item_price_snapshot: item.price,
       payment_method: 'vnpay',
       note: [
         params.contactInfo.name ? `Tên: ${params.contactInfo.name}` : '',
@@ -84,8 +119,8 @@ export async function createBookingAction(params: CreateBookingParams) {
     // 5. Tạo Payment URL
     const paymentUrl = createPaymentUrl({
       bookingId: booking.id,
-      amount: params.totalPrice,
-      orderDesc: `Dat ${params.type === 'tour' ? 'tour' : 'ks'} - ${params.itemName} - ${params.date}`,
+      amount: totalPrice,
+      orderDesc: `Dat ${params.type === 'tour' ? 'tour' : 'ks'} - ${item.name} - ${params.date}`,
       clientIp,
       baseUrl
     })
@@ -100,8 +135,8 @@ export async function createBookingAction(params: CreateBookingParams) {
       paymentUrl 
     }
 
-  } catch (err: any) {
+  } catch (err) {
     console.error('[BookingAction] Unexpected error:', err)
-    return { success: false, error: err.message || 'Lỗi hệ thống' }
+    return { success: false, error: err instanceof Error ? err.message : 'Lỗi hệ thống' }
   }
 }

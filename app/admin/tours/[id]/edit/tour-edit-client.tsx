@@ -1,5 +1,6 @@
 'use client'
 
+import type { Tour } from '@/types/tour'
 import { useState, useTransition, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -27,7 +28,7 @@ interface Itinerary {
 }
 
 interface TourEditClientProps {
-  tour: any
+  tour: Tour
   destinations: { id: string; name: string }[]
   itineraries: Itinerary[]
 }

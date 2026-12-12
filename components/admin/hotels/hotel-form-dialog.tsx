@@ -37,6 +37,7 @@ export function HotelFormDialog({ mode, hotel, destinations }: HotelFormDialogPr
 
   useEffect(() => {
     if (open && hotel) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nạp lại form khi mở hộp thoại
       setForm({
         name: hotel.name ?? '', slug: hotel.slug ?? '',
         description: hotel.description ?? '', province: hotel.province ?? '',

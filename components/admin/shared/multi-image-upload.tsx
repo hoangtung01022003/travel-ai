@@ -68,8 +68,8 @@ export function MultiImageUpload({
           url: data.url,
           caption: '', // Caption có thể sửa sau nếu muốn
         })
-      } catch (err: any) {
-        toast.error(`Lỗi khi tải lên ${file.name}: ${err.message}`)
+      } catch (err) {
+        toast.error(`Lỗi khi tải lên ${file.name}: ${(err as Error).message}`)
       }
     }
 

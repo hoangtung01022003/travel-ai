@@ -1,7 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createServerAction } from '@/lib/utils/server-actions'
+import { requireAdmin } from '@/lib/auth/require-admin'
 
 export const getAdminStats = createServerAction(async () => {
+  await requireAdmin()
   const supabase = createAdminClient()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any

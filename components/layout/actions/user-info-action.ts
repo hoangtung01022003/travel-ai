@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServerAction } from '@/lib/utils/server-actions'
 import { UserRole } from '@/types/auth'
 import { Profile } from '@/types/user'
+import { roleOf } from '@/lib/auth/role'
 
 export const getCurrentUser = createServerAction(async () => {
   const supabase = await createClient()
@@ -35,7 +36,7 @@ export const getCurrentUserWithRole = createServerAction(
       .eq('id', user.id)
       .maybeSingle()
 
-    const role = (data?.role as UserRole) || (user.user_metadata?.role as UserRole) || 'user'
+    const role = (data?.role as UserRole) || roleOf(user)
 
     return {
       email: user.email,
@@ -67,7 +68,7 @@ export const getFullProfile = createServerAction(
       id: user.id,
       email: user.email ?? '',
       full_name: (user.user_metadata?.full_name as string) || user.email?.split('@')[0] || '',
-      role: (user.user_metadata?.role as UserRole) || 'user',
+      role: roleOf(user),
       phone: null,
       avatar_url: null,
       status: 'active',

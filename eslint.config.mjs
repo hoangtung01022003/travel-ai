@@ -9,7 +9,7 @@ const eslintConfig = defineConfig([
   eslintConfigPrettier,
 
   // Override default ignores of eslint-config-next.
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'scratch/**']),
 ])
 
 export default eslintConfig

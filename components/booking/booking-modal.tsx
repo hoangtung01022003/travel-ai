@@ -20,6 +20,7 @@ interface BookingModalProps {
   onClose: () => void
   type: 'tour' | 'hotel'
   itemId: string
+  roomTypeId?: string
   itemName: string
   pricePerUnit: number  // VND per person (tour) or per night (hotel)
   priceLabel: string    // '/người' | '/đêm'
@@ -34,7 +35,7 @@ import { createBookingAction } from './actions/booking-actions'
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function BookingModal({
-  open, onClose, type, itemId, itemName, pricePerUnit, priceLabel, startDates = [],
+  open, onClose, type, itemId, roomTypeId, itemName, pricePerUnit, priceLabel, startDates = [],
 }: BookingModalProps) {
   const router = useRouter()
 
@@ -109,12 +110,10 @@ export default function BookingModal({
       // ✅ CHIẾN THUẬT: Gọi 1 Action duy nhất xử lý cả Insert và tạo Link Thanh toán
       const result = await createBookingAction({
         itemId,
-        itemName,
+        roomTypeId,
         type,
         people,
         date,
-        pricePerUnit,
-        totalPrice,
         contactInfo: {
           name,
           phone,
@@ -137,9 +136,9 @@ export default function BookingModal({
         setLoading(false)
       }
 
-    } catch (err: any) {
+    } catch (err) {
       console.error('[Booking] unexpected error:', err)
-      setError(`Lỗi kết nối: ${err.message || 'Vui lòng thử lại sau.'}`)
+      setError(`Lỗi kết nối: ${(err as Error).message || 'Vui lòng thử lại sau.'}`)
       setLoading(false)
     }
   }

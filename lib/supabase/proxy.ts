@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { AUTH_PATHS, PUBLIC_PATHS } from '@/lib/constants/common'
+import { roleOf } from '@/lib/auth/role'
 
 const copyCookiesToResponse = (
   source: NextResponse,
@@ -49,7 +50,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // 4. Khởi tạo Supabase (Chỉ khi cần check Auth cho trang Private/Admin/Auth)
-  let supabaseResponse = NextResponse.next({
+  const supabaseResponse = NextResponse.next({
     request,
   })
 
@@ -86,7 +87,7 @@ export async function updateSession(request: NextRequest) {
       supabase.auth.getUser(),
       new Promise((_, reject) => 
         setTimeout(() => reject(new Error('Auth Timeout')), 15000)
-      ) as Promise<any>
+      ) as Promise<never>
     ])
     user = data?.user
   } catch (error) {
@@ -115,7 +116,7 @@ export async function updateSession(request: NextRequest) {
 
   // 7. Authenticated Logic (Redirects & Admin Protection)
   if (user) {
-    const userRole = user.user_metadata?.role || 'user'
+    const userRole = roleOf(user)
     const isAdmin = userRole === 'admin'
 
     if (isAuthPage) {

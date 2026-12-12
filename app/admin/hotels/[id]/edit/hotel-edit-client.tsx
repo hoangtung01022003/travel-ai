@@ -1,5 +1,6 @@
 'use client'
 
+import type { Hotel } from '@/types/hotel'
 import { useState, useTransition, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -40,7 +41,7 @@ interface Amenity { id: string; name: string; icon: string | null; category: str
 interface Tag { id: string; name: string; slug: string }
 
 interface HotelEditClientProps {
-  hotel: any
+  hotel: Hotel
   destinations: { id: string; name: string }[]
   roomTypes: RoomType[]
   hotelImages: HotelImage[]
@@ -77,7 +78,7 @@ export default function HotelEditClient({
   const [rooms, setRooms] = useState<RoomType[]>(initRooms)
   const addRoom = () => setRooms(p => [...p, { name: '', description: '', price_per_night: 0, max_guests: 2, bed_type: 'Double', room_size: 0, image_url: '', is_available: true }])
   const removeRoom = (idx: number) => setRooms(p => p.filter((_, i) => i !== idx))
-  const updateRoom = useCallback((idx: number, field: keyof RoomType, value: any) => {
+  const updateRoom = useCallback((idx: number, field: keyof RoomType, value: RoomType[keyof RoomType]) => {
     setRooms(p => { const a = [...p]; a[idx] = { ...a[idx], [field]: value }; return a })
   }, [])
 

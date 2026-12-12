@@ -67,6 +67,7 @@ export function DestinationFormDialog({
 
   useEffect(() => {
     if (open && destination) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nạp lại form khi mở hộp thoại
       setForm({
         name: destination.name ?? '',
         slug: destination.slug ?? '',

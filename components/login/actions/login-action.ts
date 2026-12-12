@@ -5,6 +5,7 @@ import { AuthError } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { loginSchema } from '@/lib/schema/auth'
 import { createValidatedAction } from '@/lib/utils/create-validated-action'
+import { syncRoleToAppMetadata } from '@/lib/auth/require-admin'
 
 const mapAuthError = (error: AuthError): string => {
   switch (error.message) {
@@ -47,9 +48,9 @@ export const loginAction = createValidatedAction<typeof loginSchema, string>(
 
     // Sync role to user_metadata for middleware performance
     // This allows the middleware to read the role from the token without a DB query
-    await supabase.auth.updateUser({
-      data: { role }
-    })
+    await syncRoleToAppMetadata(authData.user.id, role)
+    // làm mới phiên để JWT mang vai trò mới
+    await supabase.auth.refreshSession()
 
     return role
   }

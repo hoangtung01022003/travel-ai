@@ -36,6 +36,7 @@ export function AttractionFormDialog({ mode, attraction, destinations }: Attract
 
   useEffect(() => {
     if (open && attraction) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nạp lại form khi mở hộp thoại
       setForm({
         name: attraction.name ?? '', description: attraction.description ?? '',
         image_url: attraction.image_url ?? '',

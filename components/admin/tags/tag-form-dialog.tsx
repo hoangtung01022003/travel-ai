@@ -28,6 +28,7 @@ export function TagFormDialog({ mode, tag }: TagFormDialogProps) {
 
   useEffect(() => {
     if (open && tag) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nạp lại form khi mở hộp thoại
       setName(tag.name)
       setSlug(tag.slug)
     } else if (open && mode === 'create') {

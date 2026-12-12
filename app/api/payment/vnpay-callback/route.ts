@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyCallback } from '@/lib/payment/vnpay'
+import { decidePayment } from '@/lib/payment/decide'
 
 /**
  * GET /api/payment/vnpay-callback
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
 
   const { data: booking, error: bookingErr } = await supabase
     .from('bookings')
-    .select('id, payment_status, status')
+    .select('id, payment_status, status, total_price')
     .eq('id', transactionRef)
     .maybeSingle()
 
@@ -59,14 +60,21 @@ export async function GET(request: Request) {
 
   // ─── 3. Idempotency check ─────────────────────────────────────────────────
 
-  if (booking.payment_status === 'paid') {
+  const decision = decidePayment(booking, result)
+
+  if (decision === 'already_paid') {
     // Already processed — just redirect to success
     return NextResponse.redirect(`${baseUrl}/payment/success?ref=${transactionRef}`)
   }
 
+  if (decision === 'amount_mismatch') {
+    console.error('[vnpay-callback] Amount mismatch:', transactionRef)
+    return NextResponse.redirect(`${baseUrl}/payment/fail?reason=invalid_amount`)
+  }
+
   // ─── 4. Update booking ────────────────────────────────────────────────────
 
-  if (responseCode === '00') {
+  if (decision === 'success') {
     // Payment success
     await supabase
       .from('bookings')
@@ -86,7 +94,6 @@ export async function GET(request: Request) {
       .from('bookings')
       .update({
         payment_status: 'unpaid',
-        status:         'cancelled',
         updated_at:     now,
       })
       .eq('id', transactionRef)

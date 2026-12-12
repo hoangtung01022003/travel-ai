@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { syncRoleToAppMetadata } from '@/lib/auth/require-admin'
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
@@ -65,9 +66,8 @@ export async function GET(request: NextRequest) {
       const role = profile?.role || 'user'
 
       // Sync role to user_metadata for middleware performance
-      await supabase.auth.updateUser({
-        data: { role }
-      })
+      await syncRoleToAppMetadata(user.id, role)
+      await supabase.auth.refreshSession()
 
       if (role === 'admin') {
         nextPath = '/admin'

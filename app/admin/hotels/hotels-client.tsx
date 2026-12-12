@@ -1,5 +1,6 @@
 'use client'
 
+import type { Hotel as HotelRow } from '@/types/hotel'
 import { useState, useMemo } from 'react'
 import {
   Hotel, Star, Search, SlidersHorizontal, ChevronLeft, ChevronRight,
@@ -12,7 +13,7 @@ import { adminDeleteHotel } from '@/components/admin/actions/admin-crud-actions'
 import Link from 'next/link'
 import { Plus, Pencil } from 'lucide-react'
 
-type HotelType = any // Replace with proper type later if needed
+type HotelType = Omit<HotelRow, 'created_at' | 'latitude' | 'longitude' | 'view_count'>
 type Destination = { id: string; name: string }
 
 interface HotelsClientProps {

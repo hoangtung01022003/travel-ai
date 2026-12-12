@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyCallback } from '@/lib/payment/vnpay'
+import { decidePayment } from '@/lib/payment/decide'
 
 /**
  * POST /api/payment/vnpay-ipn
@@ -85,25 +86,26 @@ async function handleIPN(request: Request) {
 
   // ─── 3. Idempotency ───────────────────────────────────────────────────────
 
-  if (booking.payment_status === 'paid') {
+  const decision = decidePayment(booking, result)
+
+  if (decision === 'already_paid') {
     // Already processed — VNPay spec: return success to stop retries
     return NextResponse.json({ RspCode: '00', Message: 'Confirm Success' })
   }
 
   // ─── 4. Validate amount ───────────────────────────────────────────────────
 
-  const expectedAmount = Number(booking.total_price)
-  if (result.amount !== expectedAmount) {
+  if (decision === 'amount_mismatch') {
     console.error(
       '[vnpay-ipn] Amount mismatch:',
-      { expected: expectedAmount, received: result.amount }
+      { expected: booking.total_price, received: result.amount }
     )
     return NextResponse.json({ RspCode: '04', Message: 'Invalid amount' })
   }
 
   // ─── 5. Update booking ────────────────────────────────────────────────────
 
-  if (responseCode === '00') {
+  if (decision === 'success') {
     const { error: updateErr } = await supabase
       .from('bookings')
       .update({
@@ -124,7 +126,6 @@ async function handleIPN(request: Request) {
       .from('bookings')
       .update({
         payment_status: 'unpaid',
-        status:         'cancelled',
         updated_at:     now,
       })
       .eq('id', transactionRef)

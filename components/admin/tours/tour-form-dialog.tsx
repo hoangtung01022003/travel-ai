@@ -38,6 +38,7 @@ export function TourFormDialog({ mode, tour, destinations }: TourFormDialogProps
 
   useEffect(() => {
     if (open && tour) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- nạp lại form khi mở hộp thoại
       setForm({
         name: tour.name ?? '', slug: tour.slug ?? '',
         description: tour.description ?? '',
