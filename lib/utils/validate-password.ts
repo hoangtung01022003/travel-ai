@@ -1,4 +1,4 @@
-import { PasswordRequirement } from '@/types/auth'
+import type { PasswordRequirement } from '@/types/auth'
 
 export const validatePassword = (password: string): PasswordRequirement[] => {
   return [

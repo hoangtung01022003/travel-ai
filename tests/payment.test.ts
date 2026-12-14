@@ -21,20 +21,20 @@ function signedQuery() {
 }
 
 describe('chữ ký VNPay', () => {
-  it('gửi số tiền nhân 100 và mã đơn', () => {
+  it('UT-05 gửi số tiền nhân 100 và mã đơn', () => {
     const q = signedQuery()
     assert.equal(q.vnp_Amount, '150000000')
     assert.equal(q.vnp_TxnRef, 'booking-1')
   })
-  it('chấp nhận dữ liệu đúng chữ ký', () => {
+  it('UT-06 chấp nhận dữ liệu đúng chữ ký', () => {
     const r = verifyCallback(signedQuery())
     assert.equal(r.isValid, true)
     assert.equal(r.amount, 1_500_000)
   })
-  it('từ chối khi số tiền bị sửa', () => {
+  it('UT-07 từ chối khi số tiền bị sửa', () => {
     assert.equal(verifyCallback({ ...signedQuery(), vnp_Amount: '100' }).isValid, false)
   })
-  it('từ chối khi thiếu chữ ký', () => {
+  it('UT-08 từ chối khi thiếu chữ ký', () => {
     const q = signedQuery()
     delete q.vnp_SecureHash
     assert.equal(verifyCallback(q).isValid, false)
@@ -43,16 +43,16 @@ describe('chữ ký VNPay', () => {
 
 describe('xử lý kết quả thanh toán', () => {
   const unpaid = { payment_status: 'unpaid', total_price: '1500000' }
-  it('thành công khi mã 00 và đúng số tiền', () => {
+  it('UT-09 thành công khi mã 00 và đúng số tiền', () => {
     assert.equal(decidePayment(unpaid, { amount: 1_500_000, responseCode: '00' }), 'success')
   })
-  it('thất bại khi mã khác 00', () => {
+  it('UT-10 thất bại khi mã khác 00', () => {
     assert.equal(decidePayment(unpaid, { amount: 1_500_000, responseCode: '24' }), 'failed')
   })
-  it('từ chối khi sai số tiền', () => {
+  it('UT-11 từ chối khi sai số tiền', () => {
     assert.equal(decidePayment(unpaid, { amount: 1000, responseCode: '00' }), 'amount_mismatch')
   })
-  it('bỏ qua phản hồi lặp lại cho đơn đã thanh toán', () => {
+  it('UT-12 bỏ qua phản hồi lặp lại cho đơn đã thanh toán', () => {
     const paid = { payment_status: 'paid', total_price: 1_500_000 }
     assert.equal(decidePayment(paid, { amount: 1_500_000, responseCode: '24' }), 'already_paid')
   })

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import { isAdminUser, roleOf } from '../lib/auth/role.ts'
 
 describe('xác định vai trò', () => {
-  it('nhận admin từ app_metadata', () => {
+  it('UT-13 nhận admin từ app_metadata', () => {
     assert.equal(isAdminUser({ app_metadata: { role: 'admin' } }), true)
   })
-  it('bỏ qua vai trò người dùng tự ghi vào user_metadata', () => {
+  it('UT-14 bỏ qua vai trò người dùng tự ghi vào user_metadata', () => {
     const user = { app_metadata: {}, user_metadata: { role: 'admin' } }
     assert.equal(roleOf(user), 'user')
   })
-  it('mặc định là user khi thiếu dữ liệu', () => {
+  it('UT-15 mặc định là user khi thiếu dữ liệu', () => {
     assert.equal(roleOf(null), 'user')
     assert.equal(roleOf({ app_metadata: { role: 'superadmin' } }), 'user')
   })
