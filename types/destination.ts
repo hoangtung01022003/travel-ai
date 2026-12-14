@@ -22,6 +22,10 @@ export type DestinationDetail = Destination & {
     Database['public']['Tables']['hotels']['Row'],
     'id' | 'name' | 'slug' | 'address' | 'cover_image' | 'star_rating' | 'avg_rating' | 'min_price'
   >[]
+  tours: Pick<
+    Database['public']['Tables']['tours']['Row'],
+    'id' | 'name' | 'slug' | 'cover_image' | 'duration_days' | 'price' | 'avg_rating'
+  >[]
   destination_images: Pick<
     Database['public']['Tables']['destination_images']['Row'],
     'id' | 'image_url' | 'caption' | 'sort_order'

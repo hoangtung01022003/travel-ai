@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 
-export type WishlistTarget = 'destination' | 'hotel'
+export type WishlistTarget = 'destination' | 'hotel' | 'tour'
 
 type ToggleResult =
   | { ok: true; saved: boolean }
@@ -67,7 +67,7 @@ export type WishlistItem = {
   rating: number | null
 }
 
-/** Danh sách yêu thích của user hiện tại kèm thông tin điểm đến / khách sạn. null nếu chưa đăng nhập. */
+/** Danh sách yêu thích của user hiện tại kèm thông tin điểm đến / khách sạn / tour. null nếu chưa đăng nhập. */
 export async function getMyWishlist(): Promise<WishlistItem[] | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -83,12 +83,17 @@ export async function getMyWishlist(): Promise<WishlistItem[] | null> {
   const destIds = rows.filter((r) => r.target_type === 'destination').map((r) => r.target_id)
   const hotelIds = rows.filter((r) => r.target_type === 'hotel').map((r) => r.target_id)
 
-  const [destRes, hotelRes] = await Promise.all([
+  const tourIds = rows.filter((r) => r.target_type === 'tour').map((r) => r.target_id)
+
+  const [destRes, hotelRes, tourRes] = await Promise.all([
     destIds.length
       ? supabase.from('destinations').select('id, name, slug, cover_image, province, min_price, avg_rating').in('id', destIds)
       : null,
     hotelIds.length
       ? supabase.from('hotels').select('id, name, slug, cover_image, province, min_price, star_rating').in('id', hotelIds)
+      : null,
+    tourIds.length
+      ? supabase.from('tours').select('id, name, slug, cover_image, price, avg_rating').in('id', tourIds)
       : null,
   ])
 
@@ -96,6 +101,9 @@ export async function getMyWishlist(): Promise<WishlistItem[] | null> {
   const byKey = new Map<string, Info>()
   for (const d of destRes?.data ?? []) byKey.set(`destination:${d.id}`, { ...d, rating: d.avg_rating })
   for (const h of hotelRes?.data ?? []) byKey.set(`hotel:${h.id}`, { ...h, rating: h.star_rating })
+
+  for (const t of tourRes?.data ?? [])
+    byKey.set(`tour:${t.id}`, { ...t, province: null, min_price: t.price, rating: t.avg_rating })
 
   return rows.flatMap((r) => {
     const t = byKey.get(`${r.target_type}:${r.target_id}`)

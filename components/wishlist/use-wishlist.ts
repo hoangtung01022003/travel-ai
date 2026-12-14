@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { getWishlistStatus, toggleWishlist, type WishlistTarget } from './actions/wishlist-actions'
 
-/** Trạng thái + hành động lưu yêu thích cho một điểm đến / khách sạn. */
+/** Trạng thái + hành động lưu yêu thích cho một điểm đến / khách sạn / tour. */
 export function useWishlist(targetType: WishlistTarget, targetId: string) {
   const [saved, setSaved] = useState(false)
   const [pending, startTransition] = useTransition()

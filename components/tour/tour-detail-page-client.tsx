@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Star, Heart, Share2, Clock, Users, CalendarDays } from 'lucide-react'
+import { useWishlist } from '@/components/wishlist/use-wishlist'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -18,6 +19,7 @@ interface TourDetailPageClientProps {
 
 export const TourDetailPageClient = ({ tour }: TourDetailPageClientProps) => {
   const [bookingOpen, setBookingOpen] = useState(false)
+  const wishlist = useWishlist('tour', tour.id as string)
 
   const coverImages = tour.cover_image
     ? [{ image_url: tour.cover_image as string }]
@@ -72,8 +74,18 @@ export const TourDetailPageClient = ({ tour }: TourDetailPageClientProps) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-1">
-            <Heart className="h-4 w-4" /> Yêu thích
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1"
+            onClick={wishlist.toggle}
+            disabled={wishlist.pending}
+            aria-pressed={wishlist.saved}
+          >
+            <Heart
+              className={`h-4 w-4 ${wishlist.saved ? 'fill-[#b5432a] text-[#b5432a]' : ''}`}
+            />
+            {wishlist.saved ? 'Đã lưu' : 'Yêu thích'}
           </Button>
           <Button variant="outline" size="sm" className="gap-1">
             <Share2 className="h-4 w-4" /> Chia sẻ

@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Heart, MapPin, Star, Hotel, Compass } from 'lucide-react'
+import { Heart, MapPin, Star, Hotel, Compass, Route } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/utils/common'
 import { toggleWishlist, type WishlistItem, type WishlistTarget } from './actions/wishlist-actions'
@@ -15,7 +15,14 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'destination', label: 'Điểm đến' },
   { value: 'hotel', label: 'Khách sạn' },
+  { value: 'tour', label: 'Tour' },
 ]
+
+const TYPE_META = {
+  destination: { base: 'destinations', label: 'Điểm đến', Icon: Compass },
+  hotel: { base: 'hotels', label: 'Khách sạn', Icon: Hotel },
+  tour: { base: 'tours', label: 'Tour', Icon: Route },
+} as const
 
 export default function WishlistClient({ initialItems }: { initialItems: WishlistItem[] }) {
   const [items, setItems] = useState(initialItems)
@@ -46,7 +53,7 @@ export default function WishlistClient({ initialItems }: { initialItems: Wishlis
       <div className="mb-6">
         <span className="eyebrow mb-1">Cá nhân</span>
         <h1 className="text-3xl font-semibold">Yêu thích của tôi</h1>
-        <p className="text-muted-foreground text-sm">Các điểm đến và khách sạn bạn đã lưu</p>
+        <p className="text-muted-foreground text-sm">Các điểm đến, khách sạn và tour bạn đã lưu</p>
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -67,7 +74,7 @@ export default function WishlistClient({ initialItems }: { initialItems: Wishlis
           <Heart className="text-muted-foreground h-10 w-10" />
           <p className="font-medium">Chưa có mục yêu thích nào</p>
           <p className="text-muted-foreground text-sm">
-            Bấm biểu tượng trái tim ở trang điểm đến hoặc khách sạn để lưu lại.
+            Bấm biểu tượng trái tim ở trang điểm đến, khách sạn hoặc tour để lưu lại.
           </p>
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
@@ -76,14 +83,17 @@ export default function WishlistClient({ initialItems }: { initialItems: Wishlis
             <Button asChild variant="outline" size="sm">
               <Link href="/hotels">Xem khách sạn</Link>
             </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/tours">Xem tour</Link>
+            </Button>
           </div>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((item) => {
             const isHotel = item.targetType === 'hotel'
-            const href = `/${isHotel ? 'hotels' : 'destinations'}/${item.slug}`
-            const TypeIcon = isHotel ? Hotel : Compass
+            const { base, label, Icon: TypeIcon } = TYPE_META[item.targetType]
+            const href = `/${base}/${item.slug}`
             return (
               <div
                 key={item.wishlistId}
@@ -103,7 +113,7 @@ export default function WishlistClient({ initialItems }: { initialItems: Wishlis
                   </Link>
                   <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-xs font-medium">
                     <TypeIcon className="h-3 w-3" />
-                    {isHotel ? 'Khách sạn' : 'Điểm đến'}
+                    {label}
                   </span>
                   <button
                     type="button"

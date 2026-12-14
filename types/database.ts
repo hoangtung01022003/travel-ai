@@ -911,7 +911,7 @@ export type Database = {
       review_target_type: 'destination' | 'hotel' | 'tour'
       user_role: 'user' | 'admin'
       user_status: 'active' | 'banned'
-      wishlist_target_type: 'destination' | 'hotel'
+      wishlist_target_type: 'destination' | 'hotel' | 'tour'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1054,7 +1054,7 @@ export const Constants = {
       review_target_type: ['destination', 'hotel', 'tour'],
       user_role: ['user', 'admin'],
       user_status: ['active', 'banned'],
-      wishlist_target_type: ['destination', 'hotel'],
+      wishlist_target_type: ['destination', 'hotel', 'tour'],
     },
   },
 } as const
